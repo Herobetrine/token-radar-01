@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Token Launch Radar</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="dot" aria-hidden="true"></span><span>TOKEN&nbsp;RADAR</span><span class="model">peer-fit-log-regression-v1</span></div>
+    <h1>Token Launch Radar</h1>
+    <p class="sub">Pre-token protocols ranked by implied value — peer-fitted FDV/TVL multiples from the snapshot&rsquo;s own 144 token-bearing protocols, not a single rule of thumb.</p>
+    <div class="stats" aria-label="Snapshot summary">
+      <div><strong>758</strong><span>protocols scanned</span></div>
+      <div><strong>240</strong><span>ranked on the board</span></div>
+      <div><strong>40 / 40</strong><span>watchlist covered</span></div>
+      <div><strong>2026-11-14</strong><span>snapshot as of</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" aria-labelledby="val-h">
+    <div class="panel-head"><h2 id="val-h">Validation — checked against its own peers</h2><span class="tag">leave-one-out &middot; 128 fitted peers</span></div>
+    <p class="lede">Each fitted peer was hidden in turn, the model refitted without it, and its market cap predicted from TVL alone. The naive baseline applies one median multiple to everyone.</p>
+    <div class="val-grid">
+      <div class="metric"><span>Median abs log error</span><strong>1.2256</strong><small>baseline 1.5816 — lower is better</small></div>
+      <div class="metric"><span>Within 2&times; of actual</span><strong>29.7%</strong><small>baseline 29.7% — tied</small></div>
+      <div class="metric"><span>Within 3&times; of actual</span><strong>44.5%</strong><small>baseline 35.2% — +9.3 pts</small></div>
+      <div class="metric"><span>Outliers trimmed</span><strong>5 peers</strong><small>one MAD trim at 2.5 sigma, then refit</small></div>
+    </div>
+    <p class="honest"><strong>The honest read:</strong> the model beats the naive multiple where it matters — tail accuracy. Median error falls from 1.5816 to 1.2256 and far more peers land within 3&times;, even though the within-2&times; rate is tied. These are wide error bars: treat implied values as ranked estimates, not prices. 16 token rows with non-positive market cap were excluded from the fit but still counted as token-bearing.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="method-h">
+    <div class="panel-head"><h2 id="method-h">How the numbers are made</h2></div>
+    <ol class="method">
+      <li><strong>Implied value.</strong> An OLS fit of log market cap on log TVL over token-bearing peers: implied value = exp(a + b &middot; log TVL). Categories with at least 5 peers get their own fit, shrunk toward the global fit with weight n/(n+8); smaller categories use the global fit. One MAD trim at 2.5 sigma removes outliers, then the fit is redone.</li>
+      <li><strong>Growth adjustment.</strong> The fitted value is scaled by 7-day TVL change, clamped to &minus;40% to +60% with weight 0.35 — momentum counts, but cannot dominate size.</li>
+      <li><strong>Launch odds.</strong> The smoothed share of already-tokenised protocols in the protocol&rsquo;s own age band. Older, established pre-token protocols launch at different rates than new ones, and the odds say so.</li>
+      <li><strong>Expected value.</strong> Implied value &times; launch odds. Ranking by expected value alone would bury large, lower-odds protocols, so the board ranks by implied value and shows both.</li>
+      <li><strong>Farm economics.</strong> About 2% of expected value is assumed to reach early users, split across an estimated farmer count that scales with TVL; this position&rsquo;s share is weighted by the square root of its capital. Cost, hours and reward then give a $/hour figure and a farm / selective / skip verdict.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="board-h">
+    <div class="board-head">
+      <div><h2 id="board-h">The board — 240 pre-token protocols</h2><p class="lede">Click a column to sort. Click a row for the full farm plan.</p></div>
+      <span class="tag" id="count"></span>
+    </div>
+    <div class="controls" role="search">
+      <label class="grow">Search<input id="q" type="search" placeholder="Name or slug&hellip;" autocomplete="off"></label>
+      <label>Category<select id="cat"><option value="">All categories</option></select></label>
+      <label>Verdict<select id="verdict"><option value="">Any verdict</option><option value="farm">Farm</option><option value="selective">Selective</option><option value="skip">Skip</option></select></label>
+      <label class="check"><input id="watch" type="checkbox"> Watchlist only <span class="wl-note">(40)</span></label>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr id="heads"></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" class="empty" hidden>No protocols match those filters.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="live-h">
+    <div class="board-head"><div><h2 id="live-h">Already tokenised — the peer set the multiples are fitted on</h2><p class="lede">These 24 protocols already have tokens. They are shown for calibration only and are never mixed into the board above.</p></div></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Protocol</th><th>Category</th><th class="num">Market cap</th><th class="num">TVL</th><th class="num">Mcap / TVL</th></tr></thead>
+      <tbody id="live"></tbody>
+    </table></div>
+  </section>
+
+  <section class="panel" aria-labelledby="int-h">
+    <div class="panel-head"><h2 id="int-h">Integrity — all 758 protocols accounted for</h2></div>
+    <div class="buckets">
+      <div><strong>144</strong><span class="b-name">Has a token</span><p>Already tokenised; the fitting peer set (128 enter the log fit).</p></div>
+      <div><strong>240</strong><span class="b-name">On the board</span><p>Pre-token, above the TVL cutoff, ranked here.</p></div>
+      <div><strong>252</strong><span class="b-name">Pre-token, below cutoff</span><p>Real protocols, too small to rank responsibly.</p></div>
+      <div><strong>45</strong><span class="b-name">Excluded — CEX</span><p>Centralised exchanges are not launch candidates.</p></div>
+      <div><strong>77</strong><span class="b-name">Excluded — versioned name</span><p>Duplicate version entries (v2, v3&hellip;) counted once elsewhere.</p></div>
+    </div>
+    <p class="honest">144 + 240 + 252 + 45 + 77 = <strong>758</strong>. Nothing in the snapshot is silently dropped.</p>
+  </section>
+</main>
+
+<aside id="drawer" class="drawer" hidden aria-labelledby="d-name">
+  <button id="close" class="close" aria-label="Close detail">&times;</button>
+  <div id="detail"></div>
+</aside>
+<div id="scrim" class="scrim" hidden></div>
+
+<footer><div class="wrap"><p>Built from a sealed DefiLlama snapshot dated 2026-11-14. Implied values are model estimates, not prices.</p></div></footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
