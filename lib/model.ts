@@ -72,6 +72,9 @@ export interface BoardRow {
   multiple_applied: number;
   peer_fit: string;
   farm_plan: string[];
+  // The competition gate reads the steps under the key `farm_steps`
+  // (RULES.txt, board_file/farm_steps rows); farm_plan is kept for the dashboard.
+  farm_steps: string[];
   farm: Farm;
   watchlist: boolean;
 }
@@ -563,6 +566,7 @@ export function buildRadar(snapshot: Snapshot): RadarBuild {
     multiple_applied: round3(s.implied / s.p.tvl_usd),
     peer_fit: s.which,
     farm_plan: s.steps,
+    farm_steps: s.steps,
     farm: s.farm,
     watchlist: watch.has(s.p.slug),
   }));
